@@ -13,8 +13,8 @@ public class WindowScript : MonoBehaviour, IDragHandler
     private void Awake()
     {
         
-        OnNoBorderBtnClick();
-        ResetWindowSize();
+       // OnNoBorderBtnClick();
+        //ResetWindowSize();
         
     }
 
