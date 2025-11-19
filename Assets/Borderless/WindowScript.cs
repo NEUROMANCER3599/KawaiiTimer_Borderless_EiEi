@@ -7,14 +7,17 @@ public class WindowScript : MonoBehaviour, IDragHandler
     public Vector2Int defaultWindowSize;
     public Vector2Int borderSize;
 
+    public bool isEnableResetWindowSizeAndNoBorder;
     private Vector2 _deltaValue = Vector2.zero;
     private bool _maximized;
 
     private void Awake()
     {
-        
-       // OnNoBorderBtnClick();
-        //ResetWindowSize();
+        if (isEnableResetWindowSizeAndNoBorder)
+        {
+            OnNoBorderBtnClick();
+            ResetWindowSize();
+        }
         
     }
 
