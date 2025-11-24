@@ -5,56 +5,54 @@ using System;
 
 public class TimerController : MonoBehaviour
 {
-    // ตัวแปรใหม่สำหรับเชื่อมต่อ Animator
+    // ตัวแปรสำหรับเชื่อมต่อ Animator เพื่อควบคุม Animation ต่างๆ
     public Animator animator;
     
     [Header("Display References")]
+    // TextMeshProUGUI สำหรับแสดงผลเวลานับถอยหลังตัวเลขใหญ่
     public TextMeshProUGUI countdownDisplay; 
     
-    // ... (ส่วนอ้างอิง Text และ Delimiter อื่น ๆ ยังคงเดิม)
-
+    // TextMeshProUGUI สำหรับแสดงผล H/M/S ในโหมดตั้งค่า
     public TextMeshProUGUI hourText;
     public TextMeshProUGUI minuteText;
     public TextMeshProUGUI secondText;
 
     [Header("Delimiter References (Optional)")]
+    // ตัวคั่นเวลา (เช่น : ) สำหรับโหมดตั้งค่า
     public TextMeshProUGUI hourMinuteDelimiter; 
     public TextMeshProUGUI minuteSecondDelimiter;
     
     [Header("Button References")]
-    public Button startStopButton;
+    // อ้างอิงปุ่ม Start และ Pause แยกกัน
+    public Button startButton;
+    public Button pauseButton; 
+    // Container สำหรับปุ่มเพิ่ม/ลดเวลาในโหมดตั้งค่า
     public GameObject settingButtonsContainer;
 
     [Header("Button Sprites")]
-    public Sprite playSprite;
-    public Sprite pauseSprite;
+    // Sprite สำหรับปุ่ม Play/Start (ปุ่ม Pause จะใช้ Sprite เดิม)
+    public Sprite playSprite; 
 
     // ตัวแปรสำหรับควบคุม Logic
     private float timeRemaining = 0f;
     private bool isRunning = false;
-    private Image buttonImage;
     private bool isSettingMode = true;
 
-    // ... (ส่วนตัวแปรค่าเวลาและค่าคงที่ยังคงเดิม)
+    // ตัวแปรสำหรับเก็บค่าเวลาที่ตั้งไว้
     private int hoursSet = 0;
     private int minutesSet = 0;
     private int secondsSet = 0;
+    // ค่าคงที่สำหรับจำกัดค่าเวลา
     private const int MAX_VALUE = 59;
     private const int MAX_HOUR = 99;
 
     void Start()
     {
-        if (startStopButton != null)
-        {
-            buttonImage = startStopButton.GetComponent<Image>();
-            if (buttonImage != null && playSprite != null)
-            {
-                buttonImage.sprite = playSprite;
-            }
-        }
+        // ตั้งค่าเริ่มต้น: ให้ปุ่ม Start และ Pause แสดงอยู่ตลอด
+        UpdateButtonVisibility(true, false); // Start กดได้, Pause กดไม่ได้
         
         UpdateSettingDisplay(); 
-        SetMode(true); 
+        SetMode(true); // เริ่มในโหมดตั้งค่า
     }
 
    void Update()
@@ -72,45 +70,24 @@ public class TimerController : MonoBehaviour
                 
                 Debug.Log("Countdown Finished!");
                 
-                // --- 1. Animation Logic: สั่งไปที่ End และค้างไว้ ---
+                // 1. Animation: สั่งไปที่ End และค้างไว้
                 if (animator != null)
                 {
                     animator.SetBool("Idle", false);
                     animator.SetBool("Loop", false);
-                    animator.SetBool("End", true); // **สั่งให้เล่น End และค้างอยู่**
+                    animator.SetBool("End", true); 
                 }
 
-                // --- 2. UI Logic: เปิดโหมดตั้งค่าด้วยการสั่งเปิด UI โดยตรง ---
+                // 2. UI Logic: กลับสู่โหมดตั้งค่า
+                SetMode(true); 
                 
-                // a. ตั้งค่าสถานะเป็น Setting Mode
-                isSettingMode = true; 
+                // **ปุ่ม:** เปิดใช้งาน Start (เพื่อตั้งเวลา/เริ่มใหม่), ปิดใช้งาน Pause
+                UpdateButtonVisibility(true, false); 
                 
-                // b. เปลี่ยนปุ่มเป็น Play
-                if (buttonImage != null && playSprite != null)
-                {
-                    buttonImage.sprite = playSprite;
-                }
-                
-                // c. แสดง 00:00:00 เป็นค่าสุดท้าย
+                // แสดง 00:00:00 เป็นค่าสุดท้าย
                 UpdateCountdownDisplay(); 
                 
-                // d. เปิดส่วนตั้งค่า H/M/S (Manually SetMode(true) UI)
-                bool showSettings = true;
-                if (settingButtonsContainer != null) settingButtonsContainer.SetActive(showSettings);
-                if (hourText != null) hourText.gameObject.SetActive(showSettings);
-                if (minuteText != null) minuteText.gameObject.SetActive(showSettings);
-                if (secondText != null) secondText.gameObject.SetActive(showSettings);
-                if (hourMinuteDelimiter != null) hourMinuteDelimiter.gameObject.SetActive(showSettings);
-                if (minuteSecondDelimiter != null) minuteSecondDelimiter.gameObject.SetActive(showSettings);
-                
-                // e. ซ่อน Countdown Display (ตัวเลขใหญ่)
-                if (countdownDisplay != null) 
-                {
-                    countdownDisplay.gameObject.SetActive(!showSettings);
-                    countdownDisplay.text = ""; // Clear the text
-                }
-
-                // f. อัปเดตตัวเลขตั้งค่า (H/M/S) ให้แสดง 00:00:00
+                // อัปเดตตัวเลขตั้งค่า (H/M/S) ให้แสดง 00:00:00
                 UpdateSettingDisplay();
             }
         }
@@ -123,10 +100,9 @@ public class TimerController : MonoBehaviour
     {
         isSettingMode = settingMode;
         
-        // **ส่วนนี้จะถูกเรียกเฉพาะตอน Reset/Start เพื่อเซ็ต Animation ไป Idle/Loop**
         bool showSettings = isSettingMode;
         
-        // ... (โค้ดควบคุม UI เดิม)
+        // ควบคุม Animation
         if(animator != null && isSettingMode)
         {
             animator.SetBool("Idle", true);
@@ -134,6 +110,7 @@ public class TimerController : MonoBehaviour
             animator.SetBool("Loop", false);
         }
         
+        // ควบคุม UI ที่เกี่ยวข้องกับโหมดตั้งค่า (H/M/S และปุ่มเพิ่มลด)
         if (settingButtonsContainer != null) settingButtonsContainer.SetActive(showSettings);
         if (hourText != null) hourText.gameObject.SetActive(showSettings);
         if (minuteText != null) minuteText.gameObject.SetActive(showSettings);
@@ -141,6 +118,7 @@ public class TimerController : MonoBehaviour
         if (hourMinuteDelimiter != null) hourMinuteDelimiter.gameObject.SetActive(showSettings);
         if (minuteSecondDelimiter != null) minuteSecondDelimiter.gameObject.SetActive(showSettings);
         
+        // ควบคุม UI ของเวลานับถอยหลังตัวเลขใหญ่
         if (countdownDisplay != null)
         {
             countdownDisplay.gameObject.SetActive(!showSettings);
@@ -153,97 +131,91 @@ public class TimerController : MonoBehaviour
     }
     
     // ----------------------------------------------------------------------
-    // ฟังก์ชันควบคุมปุ่ม START/STOP
+    // ฟังก์ชันจัดการการเปิด/ปิดการใช้งาน (Interactable) ของปุ่ม Start/Pause
     // ----------------------------------------------------------------------
-   public void ToggleTimer()
-{
-    // *** เพิ่มการตรวจสอบสถานะ End ก่อน ***
-    // หากอยู่ในสถานะ End Animation (เวลาหมดแล้ว) ให้เริ่มจับเวลาใหม่
-    if (animator != null && animator.GetBool("End"))
+    private void UpdateButtonVisibility(bool canStart, bool canPause)
     {
-        // 1. ตรวจสอบว่ามีการตั้งเวลาหรือไม่ (ในกรณีที่ผู้ใช้ตั้งเวลาใหม่หลังจาก End)
-        if (hoursSet == 0 && minutesSet == 0 && secondsSet == 0)
+        // ทำให้ปุ่มแสดงอยู่เสมอ (Active)
+        if (startButton != null) 
         {
-            Debug.Log("Please set a time before starting.");
-            return;
+            startButton.gameObject.SetActive(true); 
+            startButton.interactable = canStart; // เปิด/ปิดการใช้งาน Start/Resume
+            
+            // กำหนด Sprite ให้ปุ่ม Start เสมอ
+            Image startImage = startButton.GetComponent<Image>();
+            if (startImage != null && playSprite != null)
+            {
+                startImage.sprite = playSprite;
+            }
         }
-
-        // 2. ออกจากโหมดตั้งค่า (UI cleanup)
-        SetMode(false); 
-        
-        // 3. ตั้งเวลาเริ่มต้น (ใช้ค่าที่ตั้งไว้)
-        SetInitialTime(); 
-        
-        // 4. Start/Resume Logic:
-        isRunning = true;
-        buttonImage.sprite = pauseSprite;
-        
-        // 5. ควบคุม Animator ให้กลับไป Loop
-        animator.SetBool("Idle", false);
-        animator.SetBool("Loop", true);
-        animator.SetBool("End", false); 
-        
-        return; // สิ้นสุดฟังก์ชัน
+        if (pauseButton != null) 
+        {
+            pauseButton.gameObject.SetActive(true); // แสดงเสมอ
+            pauseButton.interactable = canPause; // เปิด/ปิดการใช้งาน Pause
+        }
     }
-    // **********************************
-
-    // Logic เดิมสำหรับการ Start ครั้งแรก หรือ Pause/Resume ปกติ
-
+    
+    // ----------------------------------------------------------------------
+    // ฟังก์ชันควบคุมปุ่ม START/RESUME
+    // ----------------------------------------------------------------------
+   public void StartTimer()
+{
+    // 1. ตรวจสอบว่ามีการตั้งเวลาหรือไม่
+    if (hoursSet == 0 && minutesSet == 0 && secondsSet == 0)
+    {
+        Debug.Log("Please set a time before starting.");
+        return; 
+    }
+    
+    // 2. หากเป็นโหมดตั้งค่า ให้ตั้งเวลาเริ่มต้น
     if (isSettingMode)
     {
-        // START: (จากโหมด Idle/ตั้งค่า)
-        
-        // 1. ตรวจสอบว่ามีการตั้งเวลาหรือไม่
-        if (hoursSet == 0 && minutesSet == 0 && secondsSet == 0)
-        {
-            Debug.Log("Please set a time before starting.");
-            return; 
-        }
-        
-        SetMode(false); 
-        SetInitialTime();
-        isRunning = true;
-        buttonImage.sprite = pauseSprite;
-        
-        // ควบคุม Animator ให้เป็น Loop
-        if(animator != null)
-        {
-            animator.SetBool("Idle", false);
-            animator.SetBool("Loop", true);
-            animator.SetBool("End", false);
-        }
+        SetInitialTime(); 
     }
-    else
+    
+    // 3. เริ่มจับเวลาและเปลี่ยนสถานะ UI
+    SetMode(false); // ออกจากโหมดตั้งค่า
+    isRunning = true;
+    // ปิด Start, เปิด Pause
+    UpdateButtonVisibility(false, true); 
+
+    // 4. ควบคุม Animator ให้เป็น Loop
+    if(animator != null)
     {
-        // PAUSE/RESUME: (ขณะอยู่ใน Loop)
-        isRunning = !isRunning;
+        animator.SetBool("Idle", false);
+        animator.SetBool("Loop", true);
+        animator.SetBool("End", false);
+    }
+}
+
+    // ----------------------------------------------------------------------
+    // ฟังก์ชันควบคุมปุ่ม PAUSE
+    // ----------------------------------------------------------------------
+    public void PauseTimer()
+    {
         if (isRunning)
         {
-            // RESUME:
-            if(animator != null)
-            {
-                animator.SetBool("Loop", true);
-                animator.SetBool("Idle", false);
-            }
-            buttonImage.sprite = pauseSprite;
-        }
-        else
-        {
-            // PAUSE:
+            isRunning = false; // หยุดนับ
+            
+            // เปิด Start (เพื่อ Resume), ปิด Pause
+            UpdateButtonVisibility(true, false); 
+
+            // ควบคุม Animator ให้เป็น Idle (Pause)
             if(animator != null)
             {
                 animator.SetBool("Idle", true);
                 animator.SetBool("Loop", false);
+                animator.SetBool("End", false);
             }
-            buttonImage.sprite = playSprite;
         }
     }
-}
 
+    // ----------------------------------------------------------------------
     // ฟังก์ชันสำหรับรีเซ็ต (เชื่อมต่อกับปุ่ม Reset)
+    // ----------------------------------------------------------------------
     public void ResetTimer()
     {
-        // รีเซ็ตค่าเวลาที่นับและค่าตั้งไว้
+        // รีเซ็ตค่าเวลา
         timeRemaining = 0f; 
         isRunning = false; 
         hoursSet = 0;
@@ -251,19 +223,15 @@ public class TimerController : MonoBehaviour
         secondsSet = 0;
         
         UpdateSettingDisplay(); 
-        SetMode(true); // กลับไปสู่โหมดตั้งค่า (SetMode จะจัดการให้เป็น Idle)
+        SetMode(true); // กลับไปสู่โหมดตั้งค่า
         
-        // อัปเดตรูปภาพบนปุ่ม Start/Stop ให้กลับไปเป็น Play
-        if (buttonImage != null && playSprite != null)
-        {
-            buttonImage.sprite = playSprite;
-        }
-        
-        // *** ไม่ต้องเรียก Animator ตรงนี้เพราะ SetMode(true) จะจัดการให้แล้ว ***
+        // เปิด Start, ปิด Pause
+        UpdateButtonVisibility(true, false); 
     }
     
-    // ... (ฟังก์ชัน Increment/Decrement ยังคงเดิม)
-    
+    // ----------------------------------------------------------------------
+    // ฟังก์ชันควบคุมค่าเวลา H/M/S
+    // ----------------------------------------------------------------------
     private void ClampValue(ref int value, int change, int max)
     {
         value += change;
@@ -279,23 +247,23 @@ public class TimerController : MonoBehaviour
     public void IncrementSecond() { ClampValue(ref secondsSet, 1, MAX_VALUE); }
     public void DecrementSecond() { ClampValue(ref secondsSet, -1, MAX_VALUE); }
     
-    // ... (ฟังก์ชัน SetInitialTime และ UpdateSettingDisplay ยังคงเดิม)
-    
     private void SetInitialTime()
     {
+        // แปลง H/M/S เป็นวินาทีรวม
         timeRemaining = (hoursSet * 3600f) + (minutesSet * 60f) + secondsSet;
         if (timeRemaining <= 0) timeRemaining = 1f;
     }
     
     private void UpdateSettingDisplay()
     {
+        // แสดงผล H/M/S ในโหมดตั้งค่า
         if (hourText != null) hourText.text = hoursSet.ToString("00");
         if (minuteText != null) minuteText.text = minutesSet.ToString("00");
         if (secondText != null) secondText.text = secondsSet.ToString("00");
     }
     
     // ----------------------------------------------------------------------
-    // ฟังก์ชันแสดงผล
+    // ฟังก์ชันแสดงผลเวลานับถอยหลัง
     // ----------------------------------------------------------------------
     private void UpdateCountdownDisplay()
     {
@@ -303,12 +271,12 @@ public class TimerController : MonoBehaviour
         
         if (timeRemaining > 0)
         {
+            // แสดงผลในรูปแบบ HH:MM:SS
             countdownDisplay.text = time.ToString(@"hh\:mm\:ss");
         }
         else
         {
             countdownDisplay.text = "00:00:00"; 
-            // *** สำคัญ: ไม่ต้องเรียก Animator.SetBool ตรงนี้ เพราะถูกเรียกใน Update() แล้ว ***
         }
     }
 }
