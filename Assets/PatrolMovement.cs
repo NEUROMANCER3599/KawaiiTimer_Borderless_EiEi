@@ -6,59 +6,84 @@ public class PatrolMovement : MonoBehaviour
     public float moveSpeed = 3f;
 
     // เลเยอร์ของวัตถุที่เป็น "กำแพง" หรือจุดสิ้นสุดที่ทำให้ตัวละครต้องกลับทิศทาง
-    // (ตอนนี้ใช้ LayerMask เพื่อกรองวัตถุที่ชนเท่านั้น)
     public LayerMask whatIsWall;
 
     // ตัวแปรควบคุมทิศทางการเคลื่อนที่: true = ซ้าย, false = ขวา
     private bool movingLeft = true;
+    
+    // ** NEW: ตัวแปรเพื่อควบคุมสถานะการเดิน **
+    private bool isPatrolling = true; 
 
     private Rigidbody2D rb;
 
     void Start()
     {
-        // ตรวจสอบและดึง Component Rigidbody2D มาใช้งาน
+     
         rb = GetComponent<Rigidbody2D>();
         if (rb == null)
         {
             Debug.LogError("PatrolMovement requires a Rigidbody2D component on the same GameObject.");
             enabled = false;
         }
-        
-        // ** (สำคัญ) ทำให้ตัวละครไม่หมุนด้วยแรงกระทำภายนอก **
-        // rb.freezeRotation = true; 
+        StopPatrol();
     }
 
-    // *** เราจะใช้ FixedUpdate เพื่อควบคุมการเคลื่อนที่เท่านั้น ***
     void FixedUpdate()
     {
-        // 1. การเคลื่อนที่จริง (ใช้ FixedUpdate เพื่อจัดการ Rigidbody)
-        float direction = movingLeft ? -1f : 1f; // -1 คือซ้าย, 1 คือขวา
-
-        // กำหนดความเร็วในการเคลื่อนที่ (ตัดการตรวจสอบชนใน Update ออกไป)
+        // 1. ตรวจสอบสถานะการลาดตระเวนก่อนเคลื่อนที่
+        if (!isPatrolling)
+        {
+            // ถ้าไม่ได้ลาดตระเวน ให้หยุดการเคลื่อนที่ทันที
+            rb.velocity = new Vector2(0f, rb.velocity.y);
+            return; // ออกจาก FixedUpdate
+        }
+        
+        // ถ้า isPatrolling เป็น true ให้ดำเนินการเคลื่อนที่ตามปกติ
+        float direction = movingLeft ? -1f : 1f; 
         rb.velocity = new Vector2(direction * moveSpeed, rb.velocity.y);
     }
 
-    // *** ฟังก์ชันสำหรับตรวจสอบการชนแบบ Trigger ***
     private void OnTriggerEnter2D(Collider2D other)
     {
-        // 2. ตรวจสอบว่าวัตถุที่ชนอยู่ใน Layer "whatIsWall" หรือไม่
-        // ใช้ Bitwise AND (&) เพื่อตรวจสอบว่า Layer ที่ชนอยู่ใน LayerMask ที่กำหนดหรือไม่
-        if (((1 << other.gameObject.layer) & whatIsWall) != 0)
+        // ตรวจสอบว่าวัตถุที่ชนอยู่ใน Layer "whatIsWall" หรือไม่
+        if (((1 << other.gameObject.layer) & whatIsWall) != 0 && isPatrolling)
         {
-            // ถ้าชนกับวัตถุที่เป็นกำแพงที่ต้องการ -> ให้กลับทิศทางทันที
+            // ถ้าชนกับกำแพงและกำลังลาดตระเวนอยู่ -> Flip
             Flip();
         }
+    }
+    
+    // ** NEW: Method สำหรับสั่งให้หยุดเดิน **
+    /// <summary>
+    /// สั่งให้ตัวละครหยุดการลาดตระเวนทันที
+    /// </summary>
+    public void StopPatrol()
+    {
+        isPatrolling = false;
+        // รับรองว่า Rigidbody ถูกตั้งค่าเป็นศูนย์ทันที (แม้ FixedUpdate จะยังไม่ทำงาน)
+        if (rb != null)
+        {
+            rb.velocity = new Vector2(0f, rb.velocity.y);
+        }
+        Debug.Log(gameObject.name + " has stopped patrolling.");
+    }
+    
+    // ** NEW: Method สำหรับสั่งให้กลับมาเดิน (ทางเลือก) **
+    /// <summary>
+    /// สั่งให้ตัวละครกลับมาทำการลาดตระเวนต่อ
+    /// </summary>
+    public void StartPatrol()
+    {
+        isPatrolling = true;
+        Debug.Log(gameObject.name + " has resumed patrolling.");
     }
 
     // ฟังก์ชันสำหรับพลิกทิศทางการเดินและทิศทางของตัวละคร
     void Flip()
     {
-        // เปลี่ยนสถานะทิศทางการเดิน
         movingLeft = !movingLeft;
-
-        // พลิกด้านกราฟิกของตัวละคร
         Vector3 newScale = transform.localScale;
-        newScale.x *= -1; // คูณด้วย -1 เพื่อสลับเครื่องหมาย (พลิกด้าน)
+        newScale.x *= -1;
         transform.localScale = newScale;
     }
 }

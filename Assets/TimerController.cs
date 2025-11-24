@@ -2,11 +2,16 @@ using UnityEngine;
 using UnityEngine.UI; 
 using TMPro; 
 using System;
+using UnityEngine.Serialization;
+// ไม่จำเป็นต้องใช้ System.Collections เพราะเราไม่ใช้ Coroutines แล้ว
 
 public class TimerController : MonoBehaviour
 {
     // ตัวแปรสำหรับเชื่อมต่อ Animator เพื่อควบคุม Animation ต่างๆ
     public Animator animator;
+    public Animator ychAnimator;
+
+    public PatrolMovement patrolMovement;
     
     [Header("Display References")]
     // TextMeshProUGUI สำหรับแสดงผลเวลานับถอยหลังตัวเลขใหญ่
@@ -68,27 +73,28 @@ public class TimerController : MonoBehaviour
                 timeRemaining = 0;
                 isRunning = false;
                 
-                Debug.Log("Countdown Finished!");
+                Debug.Log("Countdown Finished! Holding End Animation.");
                 
                 // 1. Animation: สั่งไปที่ End และค้างไว้
                 if (animator != null)
                 {
                     animator.SetBool("Idle", false);
                     animator.SetBool("Loop", false);
-                    animator.SetBool("End", true); 
+                    animator.SetBool("End", true); // **ตั้งเป็น TRUE และค้างไว้**
+                    
+                    ychAnimator.SetBool("Idle", false);
+                    ychAnimator.SetBool("Loop", false);
+                    ychAnimator.SetBool("End", true); // **ตั้งเป็น TRUE และค้างไว้**
+                    
+                    patrolMovement.StopPatrol();
                 }
 
-                // 2. UI Logic: กลับสู่โหมดตั้งค่า
-                SetMode(true); 
-                
-                // **ปุ่ม:** เปิดใช้งาน Start (เพื่อตั้งเวลา/เริ่มใหม่), ปิดใช้งาน Pause
+                // 2. UI Logic: **ไม่เรียก SetMode(true)** เพื่อให้ CountdownDisplay ค้างอยู่ที่ 00:00:00 และซ่อน UI ตั้งค่า
+                // 3. ปุ่ม: เปิดใช้งาน Start (เพื่อเริ่มใหม่), ปิดใช้งาน Pause
                 UpdateButtonVisibility(true, false); 
                 
-                // แสดง 00:00:00 เป็นค่าสุดท้าย
+                // 4. แสดง 00:00:00 เป็นค่าสุดท้าย
                 UpdateCountdownDisplay(); 
-                
-                // อัปเดตตัวเลขตั้งค่า (H/M/S) ให้แสดง 00:00:00
-                UpdateSettingDisplay();
             }
         }
     }
@@ -102,12 +108,18 @@ public class TimerController : MonoBehaviour
         
         bool showSettings = isSettingMode;
         
-        // ควบคุม Animation
+        // ควบคุม Animation (เฉพาะเมื่อเข้าสู่โหมดตั้งค่า หรือ Pause)
         if(animator != null && isSettingMode)
         {
             animator.SetBool("Idle", true);
             animator.SetBool("End", false);
             animator.SetBool("Loop", false);
+            
+            ychAnimator.SetBool("Idle", true);
+            ychAnimator.SetBool("End", false);
+            ychAnimator.SetBool("Loop", false);
+            
+            patrolMovement.StopPatrol();
         }
         
         // ควบคุม UI ที่เกี่ยวข้องกับโหมดตั้งค่า (H/M/S และปุ่มเพิ่มลด)
@@ -161,7 +173,8 @@ public class TimerController : MonoBehaviour
    public void StartTimer()
 {
     // 1. ตรวจสอบว่ามีการตั้งเวลาหรือไม่
-    if (hoursSet == 0 && minutesSet == 0 && secondsSet == 0)
+    // (ใช้ timeRemaining <= 0 เพื่อเช็คว่าถึงเวลาจบแล้ว)
+    if (hoursSet == 0 && minutesSet == 0 && secondsSet == 0 && timeRemaining <= 0)
     {
         Debug.Log("Please set a time before starting.");
         return; 
@@ -172,9 +185,15 @@ public class TimerController : MonoBehaviour
     {
         SetInitialTime(); 
     }
+    // **NEW:** หากเวลาหมดแล้ว (timeRemaining <= 0) แต่ยังไม่ได้กด Reset 
+    // ให้ตั้งเวลาเริ่มต้นใหม่ เพื่อให้สามารถกด Start เพื่อเริ่มนับใหม่ได้ทันที
+    else if (timeRemaining <= 0 && (hoursSet > 0 || minutesSet > 0 || secondsSet > 0))
+    {
+        SetInitialTime();
+    }
     
     // 3. เริ่มจับเวลาและเปลี่ยนสถานะ UI
-    SetMode(false); // ออกจากโหมดตั้งค่า
+    SetMode(false); // ออกจากโหมดตั้งค่า (เปลี่ยน Animation จาก End/Idle เป็น Loop)
     isRunning = true;
     // ปิด Start, เปิด Pause
     UpdateButtonVisibility(false, true); 
@@ -184,7 +203,13 @@ public class TimerController : MonoBehaviour
     {
         animator.SetBool("Idle", false);
         animator.SetBool("Loop", true);
-        animator.SetBool("End", false);
+        animator.SetBool("End", false); // **ปิด End**
+        
+        ychAnimator.SetBool("Idle", false);
+        ychAnimator.SetBool("Loop", true);
+        ychAnimator.SetBool("End", false); // **ปิด End**
+        
+        patrolMovement.StartPatrol();
     }
 }
 
@@ -206,6 +231,12 @@ public class TimerController : MonoBehaviour
                 animator.SetBool("Idle", true);
                 animator.SetBool("Loop", false);
                 animator.SetBool("End", false);
+                
+                ychAnimator.SetBool("Idle", true);
+                ychAnimator.SetBool("Loop", false);
+                ychAnimator.SetBool("End", false);
+                
+                patrolMovement.StopPatrol();
             }
         }
     }
@@ -223,7 +254,7 @@ public class TimerController : MonoBehaviour
         secondsSet = 0;
         
         UpdateSettingDisplay(); 
-        SetMode(true); // กลับไปสู่โหมดตั้งค่า
+        SetMode(true); // กลับไปสู่โหมดตั้งค่า (และเปลี่ยน Animation เป็น Idle)
         
         // เปิด Start, ปิด Pause
         UpdateButtonVisibility(true, false); 
@@ -238,6 +269,12 @@ public class TimerController : MonoBehaviour
         if (value < 0) value = 0;
         if (value > max) value = max;
         UpdateSettingDisplay();
+        
+        // ถ้ามีการเปลี่ยนแปลงค่าในโหมดตั้งค่า ให้มั่นใจว่า isSettingMode เป็น true
+        if (!isRunning)
+        {
+            isSettingMode = true; 
+        }
     }
     
     public void IncrementHour() { ClampValue(ref hoursSet, 1, MAX_HOUR); }
