@@ -53,6 +53,7 @@ MonoBehaviour:
         - globalObjectIdString: GlobalObjectId_V1-2-25578ab93879b8b4aa640df34a4bc8a4-629181621-0
         - globalObjectIdString: GlobalObjectId_V1-2-25578ab93879b8b4aa640df34a4bc8a4-1182554425-0
         - globalObjectIdString: GlobalObjectId_V1-2-25578ab93879b8b4aa640df34a4bc8a4-1723321383-0
+        - globalObjectIdString: GlobalObjectId_V1-2-25578ab93879b8b4aa640df34a4bc8a4-1803417594-0
         values:
         - colorIndex: 2
           iconNameOrGuid: Terrain Icon
@@ -75,6 +76,10 @@ MonoBehaviour:
           isIconRecursive: 0
           isColorRecursive: 0
         - colorIndex: 3
+          iconNameOrGuid: 
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 4
           iconNameOrGuid: 
           isIconRecursive: 0
           isColorRecursive: 0
