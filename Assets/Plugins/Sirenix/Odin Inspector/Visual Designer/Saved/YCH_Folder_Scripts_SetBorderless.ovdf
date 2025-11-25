@@ -1,0 +1,9 @@
+OVDF v1.0
+YCH_Folder.Scripts.SetBorderless, Assembly-CSharp
+
+# isEnableResetWindowSizeAndNoBorder
++ [Sirenix.OdinInspector.LabelTextAttribute]
+	Text = "Enable Borderless"
+	NicifyText = False
+	Icon = BorderAll
+	IconColor = ""
