@@ -37,6 +37,7 @@ public class TimerController : MonoBehaviour
     public Sprite playSprite; 
     public Sprite pauseSprite;
 
+
     // ตัวแปรสำหรับควบคุม Logic
     private float timeRemaining = 0f;
     private bool isRunning = false;
@@ -79,7 +80,8 @@ public class TimerController : MonoBehaviour
             {
                 timeRemaining = 0;
                 isRunning = false;
-                
+
+                AudioManager.Instance.PlaySfx("TimeUpSfx", 1f);
                 Debug.Log("Countdown Finished! Holding End Animation.");
                 
                 // 1. Animation: สั่งไปที่ End และค้างไว้
@@ -158,6 +160,7 @@ public class TimerController : MonoBehaviour
     // ----------------------------------------------------------------------
    public void ToggleTimer()
 {
+
     // A. ถ้าเวลานับถอยหลังถึงศูนย์แล้ว (อยู่ในสถานะ End Animation)
     if (timeRemaining <= 0 && !isSettingMode)
     {
@@ -191,6 +194,8 @@ public class TimerController : MonoBehaviour
             
             patrolMovement.StartPatrol();
         }
+
+        AudioManager.Instance.StopAllSound();
         return; 
     }
     
@@ -261,13 +266,17 @@ public class TimerController : MonoBehaviour
             buttonImage.sprite = playSprite;
         }
     }
-}
+
+        AudioManager.Instance.PlaySfx("ClickingSfx", 1f);
+    }
 
     // ----------------------------------------------------------------------
     // ฟังก์ชันสำหรับรีเซ็ต (เชื่อมต่อกับปุ่ม Reset)
     // ----------------------------------------------------------------------
     public void ResetTimer()
     {
+        AudioManager.Instance.StopAllSound();
+        AudioManager.Instance.PlaySfx("ClickingSfx", 1f);
         // รีเซ็ตค่าเวลา
         timeRemaining = 0f; 
         isRunning = false; 
@@ -302,12 +311,12 @@ public class TimerController : MonoBehaviour
         }
     }
     
-    public void IncrementHour() { ClampValue(ref hoursSet, 1, MAX_HOUR); }
-    public void DecrementHour() { ClampValue(ref hoursSet, -1, MAX_HOUR); }
-    public void IncrementMinute() { ClampValue(ref minutesSet, 1, MAX_VALUE); }
-    public void DecrementMinute() { ClampValue(ref minutesSet, -1, MAX_VALUE); }
-    public void IncrementSecond() { ClampValue(ref secondsSet, 1, MAX_VALUE); }
-    public void DecrementSecond() { ClampValue(ref secondsSet, -1, MAX_VALUE); }
+    public void IncrementHour() { ClampValue(ref hoursSet, 1, MAX_HOUR); AudioManager.Instance.PlaySfx("ClickingSfx", 1f); }
+    public void DecrementHour() { ClampValue(ref hoursSet, -1, MAX_HOUR); AudioManager.Instance.PlaySfx("ClickingSfx", 1f); }
+    public void IncrementMinute() { ClampValue(ref minutesSet, 1, MAX_VALUE); AudioManager.Instance.PlaySfx("ClickingSfx", 1f); }
+    public void DecrementMinute() { ClampValue(ref minutesSet, -1, MAX_VALUE); AudioManager.Instance.PlaySfx("ClickingSfx", 1f); }
+    public void IncrementSecond() { ClampValue(ref secondsSet, 1, MAX_VALUE); AudioManager.Instance.PlaySfx("ClickingSfx", 1f); }
+    public void DecrementSecond() { ClampValue(ref secondsSet, -1, MAX_VALUE); AudioManager.Instance.PlaySfx("ClickingSfx", 1f); }
     
     private void SetInitialTime()
     {

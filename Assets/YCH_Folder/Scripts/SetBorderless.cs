@@ -8,10 +8,14 @@ namespace YCH_Folder.Scripts
         private static WindowScript WindowScript => FindAnyObjectByType<WindowScript>();
         
     
-        public bool isEnableResetWindowSizeAndNoBorder;
+        private bool isEnableResetWindowSizeAndNoBorder = true;
     
         private void Awake()
         {
+            #if UNITY_EDITOR
+                isEnableResetWindowSizeAndNoBorder = false;
+            #endif
+
             if (isEnableResetWindowSizeAndNoBorder)
             {
                 WindowScript.OnNoBorderBtnClick();

@@ -16,6 +16,9 @@ MonoBehaviour:
     keys:
     - 7d60a31e0233798419c098f98124d628
     - 25578ab93879b8b4aa640df34a4bc8a4
+    - 3379c24122e391145aa6f1967ccf953d
+    - e356052a4594d704a93ad354f3feb3b9
+    - ac0195ff74f0ca54f975f59d910c0a75
     values:
     - goDatas_byGlobalId:
         keys:
@@ -54,6 +57,120 @@ MonoBehaviour:
         - globalObjectIdString: GlobalObjectId_V1-2-25578ab93879b8b4aa640df34a4bc8a4-1182554425-0
         - globalObjectIdString: GlobalObjectId_V1-2-25578ab93879b8b4aa640df34a4bc8a4-1723321383-0
         - globalObjectIdString: GlobalObjectId_V1-2-25578ab93879b8b4aa640df34a4bc8a4-1803417594-0
+        values:
+        - colorIndex: 2
+          iconNameOrGuid: Terrain Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 9
+          iconNameOrGuid: 
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 8
+          iconNameOrGuid: cs Script Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 5
+          iconNameOrGuid: 
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 6
+          iconNameOrGuid: AvatarMask On Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 3
+          iconNameOrGuid: 
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 4
+          iconNameOrGuid: 
+          isIconRecursive: 0
+          isColorRecursive: 0
+    - goDatas_byGlobalId:
+        keys:
+        - globalObjectIdString: GlobalObjectId_V1-2-3379c24122e391145aa6f1967ccf953d-1121144442-0
+        - globalObjectIdString: GlobalObjectId_V1-2-3379c24122e391145aa6f1967ccf953d-420306525-0
+        - globalObjectIdString: GlobalObjectId_V1-2-3379c24122e391145aa6f1967ccf953d-441102385-0
+        - globalObjectIdString: GlobalObjectId_V1-2-3379c24122e391145aa6f1967ccf953d-629181621-0
+        - globalObjectIdString: GlobalObjectId_V1-2-3379c24122e391145aa6f1967ccf953d-1182554425-0
+        - globalObjectIdString: GlobalObjectId_V1-2-3379c24122e391145aa6f1967ccf953d-1723321383-0
+        - globalObjectIdString: GlobalObjectId_V1-2-3379c24122e391145aa6f1967ccf953d-1803417594-0
+        values:
+        - colorIndex: 2
+          iconNameOrGuid: Terrain Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 9
+          iconNameOrGuid: 
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 8
+          iconNameOrGuid: cs Script Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 5
+          iconNameOrGuid: 
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 6
+          iconNameOrGuid: AvatarMask On Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 3
+          iconNameOrGuid: 
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 4
+          iconNameOrGuid: 
+          isIconRecursive: 0
+          isColorRecursive: 0
+    - goDatas_byGlobalId:
+        keys:
+        - globalObjectIdString: GlobalObjectId_V1-2-e356052a4594d704a93ad354f3feb3b9-1121144442-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e356052a4594d704a93ad354f3feb3b9-420306525-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e356052a4594d704a93ad354f3feb3b9-441102385-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e356052a4594d704a93ad354f3feb3b9-629181621-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e356052a4594d704a93ad354f3feb3b9-1182554425-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e356052a4594d704a93ad354f3feb3b9-1723321383-0
+        - globalObjectIdString: GlobalObjectId_V1-2-e356052a4594d704a93ad354f3feb3b9-1803417594-0
+        values:
+        - colorIndex: 2
+          iconNameOrGuid: Terrain Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 9
+          iconNameOrGuid: 
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 8
+          iconNameOrGuid: cs Script Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 5
+          iconNameOrGuid: 
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 6
+          iconNameOrGuid: AvatarMask On Icon
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 3
+          iconNameOrGuid: 
+          isIconRecursive: 0
+          isColorRecursive: 0
+        - colorIndex: 4
+          iconNameOrGuid: 
+          isIconRecursive: 0
+          isColorRecursive: 0
+    - goDatas_byGlobalId:
+        keys:
+        - globalObjectIdString: GlobalObjectId_V1-2-ac0195ff74f0ca54f975f59d910c0a75-1121144442-0
+        - globalObjectIdString: GlobalObjectId_V1-2-ac0195ff74f0ca54f975f59d910c0a75-420306525-0
+        - globalObjectIdString: GlobalObjectId_V1-2-ac0195ff74f0ca54f975f59d910c0a75-441102385-0
+        - globalObjectIdString: GlobalObjectId_V1-2-ac0195ff74f0ca54f975f59d910c0a75-629181621-0
+        - globalObjectIdString: GlobalObjectId_V1-2-ac0195ff74f0ca54f975f59d910c0a75-1182554425-0
+        - globalObjectIdString: GlobalObjectId_V1-2-ac0195ff74f0ca54f975f59d910c0a75-1723321383-0
+        - globalObjectIdString: GlobalObjectId_V1-2-ac0195ff74f0ca54f975f59d910c0a75-1803417594-0
         values:
         - colorIndex: 2
           iconNameOrGuid: Terrain Icon

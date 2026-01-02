@@ -34,13 +34,13 @@ public class PatrolMovement : MonoBehaviour
         if (!isPatrolling)
         {
             // ถ้าไม่ได้ลาดตระเวน ให้หยุดการเคลื่อนที่ทันที
-            rb.velocity = new Vector2(0f, rb.velocity.y);
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
             return; // ออกจาก FixedUpdate
         }
         
         // ถ้า isPatrolling เป็น true ให้ดำเนินการเคลื่อนที่ตามปกติ
         float direction = movingLeft ? -1f : 1f; 
-        rb.velocity = new Vector2(direction * moveSpeed, rb.velocity.y);
+        rb.linearVelocity = new Vector2(direction * moveSpeed, rb.linearVelocity.y);
     }
 
     private void OnTriggerEnter2D(Collider2D other)
@@ -63,7 +63,7 @@ public class PatrolMovement : MonoBehaviour
         // รับรองว่า Rigidbody ถูกตั้งค่าเป็นศูนย์ทันที (แม้ FixedUpdate จะยังไม่ทำงาน)
         if (rb != null)
         {
-            rb.velocity = new Vector2(0f, rb.velocity.y);
+            rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
         }
         Debug.Log(gameObject.name + " has stopped patrolling.");
     }

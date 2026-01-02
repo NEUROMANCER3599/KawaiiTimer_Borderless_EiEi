@@ -6,8 +6,17 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/YCH_Folder/Scene/TimerScene.unity
+    path: Assets/YCH_Folder/Scene/TimerScene_Type1.unity
     guid: 25578ab93879b8b4aa640df34a4bc8a4
+  - enabled: 1
+    path: Assets/YCH_Folder/Scene/TimerScene_Type2.unity
+    guid: 3379c24122e391145aa6f1967ccf953d
+  - enabled: 1
+    path: Assets/YCH_Folder/Scene/TimerScene_Type3.unity
+    guid: e356052a4594d704a93ad354f3feb3b9
+  - enabled: 1
+    path: Assets/YCH_Folder/Scene/TimerScene_Type4.unity
+    guid: ac0195ff74f0ca54f975f59d910c0a75
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 3590b91b4603b465dbb4216d601bff33, type: 3}
   m_UseUCBPForAssetBundles: 0
