@@ -1,18 +1,27 @@
 using UnityEngine;
 
+public enum StartDirection
+{
+    LEFT,RIGHT
+}
 public class PatrolMovement : MonoBehaviour
 {
     // กำหนดความเร็วในการเคลื่อนที่ของตัวละคร
-    public float moveSpeed = 3f;
-
+    public float MinMoveSpeed = 3f;
+    public float MaxMoveSpeed = 5f;
     // เลเยอร์ของวัตถุที่เป็น "กำแพง" หรือจุดสิ้นสุดที่ทำให้ตัวละครต้องกลับทิศทาง
-    public LayerMask whatIsWall;
+    public LayerMask WallLayerMask;
 
+    public StartDirection InitialMovementDirection;
     // ตัวแปรควบคุมทิศทางการเคลื่อนที่: true = ซ้าย, false = ขวา
     private bool movingLeft = true;
     
     // ** NEW: ตัวแปรเพื่อควบคุมสถานะการเดิน **
-    private bool isPatrolling = true; 
+    private bool isPatrolling = true;
+
+    private float sumMovespeed;
+
+    private SpriteRenderer _SpriteRenderer;
 
     private Rigidbody2D rb;
 
@@ -20,6 +29,14 @@ public class PatrolMovement : MonoBehaviour
     {
      
         rb = GetComponent<Rigidbody2D>();
+        _SpriteRenderer = GetComponent<SpriteRenderer>();
+
+        switch (InitialMovementDirection)
+        {
+            case StartDirection.LEFT: movingLeft = true; break;
+            case StartDirection.RIGHT: movingLeft = false; break;
+        }
+
         if (rb == null)
         {
             Debug.LogError("PatrolMovement requires a Rigidbody2D component on the same GameObject.");
@@ -40,13 +57,13 @@ public class PatrolMovement : MonoBehaviour
         
         // ถ้า isPatrolling เป็น true ให้ดำเนินการเคลื่อนที่ตามปกติ
         float direction = movingLeft ? -1f : 1f; 
-        rb.linearVelocity = new Vector2(direction * moveSpeed, rb.linearVelocity.y);
+        rb.linearVelocity = new Vector2(direction * sumMovespeed, rb.linearVelocity.y);
     }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
         // ตรวจสอบว่าวัตถุที่ชนอยู่ใน Layer "whatIsWall" หรือไม่
-        if (((1 << other.gameObject.layer) & whatIsWall) != 0 && isPatrolling)
+        if (((1 << other.gameObject.layer) & WallLayerMask) != 0 && isPatrolling)
         {
             // ถ้าชนกับกำแพงและกำลังลาดตระเวนอยู่ -> Flip
             Flip();
@@ -74,6 +91,7 @@ public class PatrolMovement : MonoBehaviour
     /// </summary>
     public void StartPatrol()
     {
+        sumMovespeed = Random.Range(MinMoveSpeed, MaxMoveSpeed);
         isPatrolling = true;
         Debug.Log(gameObject.name + " has resumed patrolling.");
     }
@@ -82,8 +100,15 @@ public class PatrolMovement : MonoBehaviour
     void Flip()
     {
         movingLeft = !movingLeft;
+        /*
         Vector3 newScale = transform.localScale;
         newScale.x *= -1;
-        transform.localScale = newScale;
+        */
+        if(_SpriteRenderer.flipX)
+            _SpriteRenderer.flipX = false;
+        else
+            _SpriteRenderer.flipX = true;
+
+            //transform.localScale = newScale;
     }
 }

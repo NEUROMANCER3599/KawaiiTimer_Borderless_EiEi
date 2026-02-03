@@ -2,15 +2,21 @@ using UnityEngine;
 using UnityEngine.UI; 
 using TMPro; 
 using System;
+using System.Collections.Generic;
 using UnityEngine.Serialization;
 
 public class TimerController : MonoBehaviour
 {
     // ตัวแปรสำหรับเชื่อมต่อ Animator เพื่อควบคุม Animation ต่างๆ
     public Animator animator;
+
+    [Header("Characters")]
+    public List<TimerCharacter> Characters;
+    /*
     public Animator ychAnimator;
 
     public PatrolMovement patrolMovement;
+    */
     
     [Header("Display References")]
     // TextMeshProUGUI สำหรับแสดงผลเวลานับถอยหลังตัวเลขใหญ่
@@ -91,11 +97,22 @@ public class TimerController : MonoBehaviour
                     animator.SetBool("Loop", false);
                     animator.SetBool("End", true); 
                     
+                    /*
                     ychAnimator.SetBool("Idle", false);
                     ychAnimator.SetBool("Loop", false);
                     ychAnimator.SetBool("End", true); 
                     
                     patrolMovement.StopPatrol();
+                    */
+                    foreach(var character in Characters)
+                    {
+                        character.CharacterAnimator.SetBool("Idle", false);
+                        character.CharacterAnimator.SetBool("Loop", false);
+                        character.CharacterAnimator.SetBool("End", true);
+
+                        if(character.BehaviourType == BehaviourTypes.MOVING)
+                            character.MovementModule.StopPatrol();
+                    }
                 }
 
                 // 2. UI/ปุ่ม: เปลี่ยนปุ่มเป็น Play/Start
@@ -127,12 +144,23 @@ public class TimerController : MonoBehaviour
             animator.SetBool("Idle", true);
             animator.SetBool("End", false);
             animator.SetBool("Loop", false);
-            
+            /*
             ychAnimator.SetBool("Idle", true);
             ychAnimator.SetBool("End", false);
             ychAnimator.SetBool("Loop", false);
             
             patrolMovement.StopPatrol();
+            */
+
+            foreach (var character in Characters)
+            {
+                character.CharacterAnimator.SetBool("Idle", true);
+                character.CharacterAnimator.SetBool("Loop", false);
+                character.CharacterAnimator.SetBool("End", false);
+
+                if (character.BehaviourType == BehaviourTypes.MOVING)
+                    character.MovementModule.StopPatrol();
+            }
         }
         
         // ควบคุม UI ที่เกี่ยวข้องกับโหมดตั้งค่า (H/M/S และปุ่มเพิ่มลด)
@@ -188,11 +216,23 @@ public class TimerController : MonoBehaviour
             animator.SetBool("Loop", true);
             animator.SetBool("End", false); 
             
+                /*
             ychAnimator.SetBool("Idle", false);
             ychAnimator.SetBool("Loop", true);
             ychAnimator.SetBool("End", false);
             
             patrolMovement.StartPatrol();
+                */
+
+            foreach (var character in Characters)
+            {
+                character.CharacterAnimator.SetBool("Idle", false);
+                character.CharacterAnimator.SetBool("Loop", true);
+                character.CharacterAnimator.SetBool("End", false);
+
+                    if (character.BehaviourType == BehaviourTypes.MOVING)
+                        character.MovementModule.StartPatrol();
+            }
         }
 
         AudioManager.Instance.StopAllSound();
@@ -223,12 +263,23 @@ public class TimerController : MonoBehaviour
             animator.SetBool("Idle", false);
             animator.SetBool("Loop", true);
             animator.SetBool("End", false);
-            
+            /*
             ychAnimator.SetBool("Idle", false);
             ychAnimator.SetBool("Loop", true);
             ychAnimator.SetBool("End", false);
             
             patrolMovement.StartPatrol();
+            */
+
+            foreach (var character in Characters)
+            {
+                character.CharacterAnimator.SetBool("Idle", false);
+                character.CharacterAnimator.SetBool("Loop", true);
+                character.CharacterAnimator.SetBool("End", false);
+
+                    if (character.BehaviourType == BehaviourTypes.MOVING)
+                        character.MovementModule.StartPatrol();
+            }
         }
     }
     else
@@ -242,12 +293,22 @@ public class TimerController : MonoBehaviour
             {
                 animator.SetBool("Loop", true);
                 animator.SetBool("Idle", false);
-                
-                ychAnimator.SetBool("Loop", true);
-                ychAnimator.SetBool("Idle", false);
-                
-                patrolMovement.StartPatrol();
-            }
+                    /*
+                    ychAnimator.SetBool("Loop", true);
+                    ychAnimator.SetBool("Idle", false);
+
+                    patrolMovement.StartPatrol();
+                    */
+
+                    foreach (var character in Characters)
+                    {
+                        character.CharacterAnimator.SetBool("Idle", false);
+                        character.CharacterAnimator.SetBool("Loop", true);
+
+                        if (character.BehaviourType == BehaviourTypes.MOVING)
+                            character.MovementModule.StartPatrol();
+                    }
+                }
             buttonImage.sprite = pauseSprite;
         }
         else
@@ -257,12 +318,22 @@ public class TimerController : MonoBehaviour
             {
                 animator.SetBool("Idle", true);
                 animator.SetBool("Loop", false);
-                
+                /*
                 ychAnimator.SetBool("Idle", true);
                 ychAnimator.SetBool("Loop", false);
                 
                 patrolMovement.StopPatrol();
-            }
+                */
+
+                    foreach (var character in Characters)
+                    {
+                        character.CharacterAnimator.SetBool("Idle", true);
+                        character.CharacterAnimator.SetBool("Loop", false);
+
+                        if (character.BehaviourType == BehaviourTypes.MOVING)
+                            character.MovementModule.StopPatrol();
+                    }
+                }
             buttonImage.sprite = playSprite;
         }
     }
